@@ -1,22 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { Activity, Layers } from "lucide-react";
 import { LENSES, type LensId } from "@/lib/lenses";
 import { usePortfolio } from "./PortfolioProvider";
 
 const DECK_MODES: LensId[] = ["fullstack", "java", "data", "enterprise"];
 
-function buildSmoothPath(values: number[], width: number, height: number, pad = 8) {
-  const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
-  const span = Math.max(max - min, 1);
+function buildSmoothPath(values: number[], width: number, height: number, pad = 10) {
+  const max = 100;
+  const min = 10;
+  const span = max - min;
   const stepX = (width - pad * 2) / (values.length - 1);
 
   const pts = values.map((v, i) => ({
     x: pad + i * stepX,
-    y: height - pad - ((v - min) / span) * (height - pad * 2.4),
+    y: height - pad - ((Math.max(min, Math.min(max, v)) - min) / span) * (height - pad * 2.1),
   }));
 
   let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
@@ -33,24 +33,22 @@ function buildSmoothPath(values: number[], width: number, height: number, pad = 
 }
 
 export function HeroSpatialDeck() {
-  const { lens, setLens } = usePortfolio();
-  const [autoMode, setAutoMode] = useState<LensId>("fullstack");
+  const { displayLens, setLens } = usePortfolio();
+  const prefersReduced = useReducedMotion();
   const [paused, setPaused] = useState(false);
+  const [phase, setPhase] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const deckMode: LensId = DECK_MODES.includes(lens) ? lens : autoMode;
+  const deckMode: LensId = DECK_MODES.includes(displayLens) ? displayLens : "fullstack";
 
-  // Auto-cycle every 5s when viewing "all" and not hovered
+  // Continuous living telemetry tick so graphs breathe dynamically in real time
   useEffect(() => {
-    if (paused || DECK_MODES.includes(lens)) return;
+    if (prefersReduced || paused) return;
     const id = window.setInterval(() => {
-      setAutoMode((prev) => {
-        const idx = DECK_MODES.indexOf(prev);
-        return DECK_MODES[(idx + 1) % DECK_MODES.length];
-      });
-    }, 5000);
+      setPhase((p) => (p + 1) % 360);
+    }, 900);
     return () => window.clearInterval(id);
-  }, [paused, lens]);
+  }, [paused, prefersReduced]);
 
   // Subtle 3D perspective tilt
   const mx = useMotionValue(0);
@@ -65,7 +63,25 @@ export function HeroSpatialDeck() {
   });
 
   const cfg = LENSES[deckMode];
-  const chart = buildSmoothPath(cfg.deckSeries, 320, 108, 10);
+
+  const dynamicSeries = useMemo(() => {
+    if (prefersReduced) return cfg.deckSeries;
+    return cfg.deckSeries.map((val, idx) => {
+      const wave = Math.sin(phase * 0.65 + idx * 0.85) * 4.5;
+      const harmonic = Math.cos(phase * 0.4 + idx * 1.1) * 2.5;
+      return Math.max(16, Math.min(97, val + wave + harmonic));
+    });
+  }, [cfg.deckSeries, phase, prefersReduced]);
+
+  const dynamicBars = useMemo(() => {
+    if (prefersReduced) return cfg.deckBars;
+    return cfg.deckBars.map((val, idx) => {
+      const delta = Math.sin(phase * 0.75 + idx * 0.95) * 10;
+      return Math.max(22, Math.min(96, val + delta));
+    });
+  }, [cfg.deckBars, phase, prefersReduced]);
+
+  const chart = buildSmoothPath(dynamicSeries, 320, 108, 10);
 
   return (
     <div
@@ -141,7 +157,7 @@ export function HeroSpatialDeck() {
           </div>
 
           <div className="grid grid-cols-12 items-end gap-2.5">
-            {/* Area curve */}
+            {/* Dynamic animated area curve */}
             <div className="col-span-8">
               <svg
                 viewBox="0 0 320 108"
@@ -150,7 +166,7 @@ export function HeroSpatialDeck() {
               >
                 <defs>
                   <linearGradient id={`deck-area-${deckMode}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={cfg.primary} stopOpacity="0.32" />
+                    <stop offset="0%" stopColor={cfg.primary} stopOpacity="0.34" />
                     <stop offset="100%" stopColor={cfg.secondary} stopOpacity="0.02" />
                   </linearGradient>
                   <linearGradient id={`deck-line-${deckMode}`} x1="0" y1="0" x2="1" y2="0">
@@ -158,22 +174,35 @@ export function HeroSpatialDeck() {
                     <stop offset="100%" stopColor={cfg.secondary} />
                   </linearGradient>
                 </defs>
-                <path
-                  d={chart.area}
+                {/* Delicate horizontal guide lines */}
+                <g stroke="rgba(17,17,21,0.06)" strokeDasharray="3 4" strokeWidth="1">
+                  <line x1="8" y1="28" x2="312" y2="28" />
+                  <line x1="8" y1="58" x2="312" y2="58" />
+                  <line x1="8" y1="88" x2="312" y2="88" />
+                </g>
+                <motion.path
+                  animate={{ d: chart.area }}
+                  transition={{ duration: 0.85, ease: "easeInOut" }}
                   fill={`url(#deck-area-${deckMode})`}
-                  className="transition-all duration-500"
                 />
-                <path
-                  d={chart.line}
+                <motion.path
+                  animate={{ d: chart.line }}
+                  transition={{ duration: 0.85, ease: "easeInOut" }}
                   fill="none"
                   stroke={`url(#deck-line-${deckMode})`}
                   strokeWidth="2.6"
                   strokeLinecap="round"
-                  className="transition-all duration-500"
                 />
-                <circle
-                  cx={chart.last.x}
-                  cy={chart.last.y}
+                <motion.circle
+                  animate={{ cx: chart.last.x, cy: chart.last.y }}
+                  transition={{ duration: 0.85, ease: "easeInOut" }}
+                  r="9"
+                  fill={cfg.secondary}
+                  opacity="0.2"
+                />
+                <motion.circle
+                  animate={{ cx: chart.last.x, cy: chart.last.y }}
+                  transition={{ duration: 0.85, ease: "easeInOut" }}
                   r="4.5"
                   fill="#ffffff"
                   stroke={cfg.secondary}
@@ -182,15 +211,14 @@ export function HeroSpatialDeck() {
               </svg>
             </div>
 
-            {/* Vertical micro-bars */}
+            {/* Dynamic animated vertical micro-bars */}
             <div className="col-span-4 flex h-[76px] items-end justify-between gap-1 pb-1.5">
-              {cfg.deckBars.map((val, i) => (
+              {dynamicBars.map((val, i) => (
                 <motion.div
-                  key={`${deckMode}-bar-${i}`}
-                  initial={{ height: "18%" }}
+                  key={`bar-${i}`}
                   animate={{ height: `${val}%` }}
-                  transition={{ type: "spring", stiffness: 260, damping: 24, delay: i * 0.03 }}
-                  className="w-full rounded-full opacity-85"
+                  transition={{ duration: 0.78, ease: "easeInOut" }}
+                  className="w-full rounded-full opacity-90"
                   style={{
                     background:
                       i % 2 === 0
@@ -221,7 +249,7 @@ export function HeroSpatialDeck() {
           ))}
         </div>
 
-        {/* 4 Clickable mode tabs */}
+        {/* 4 Clickable mode tabs synced with displayLens */}
         <div className="mt-4 grid grid-cols-4 gap-1 rounded-full border border-[#E9E9EE] bg-[#F5F5F8] p-1">
           {DECK_MODES.map((modeId) => {
             const m = LENSES[modeId];
@@ -230,10 +258,7 @@ export function HeroSpatialDeck() {
               <button
                 key={modeId}
                 type="button"
-                onClick={() => {
-                  setAutoMode(modeId);
-                  setLens(modeId);
-                }}
+                onClick={() => setLens(modeId)}
                 className={`relative rounded-full px-1.5 py-1.5 text-[10.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   active ? "text-white" : "text-[#666672] hover:text-[#111115]"
                 }`}

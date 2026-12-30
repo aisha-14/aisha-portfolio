@@ -18,7 +18,7 @@ import { ProcessStepperCard } from "./ProcessStepperCard";
 import { ProjectCard } from "./ProjectCard";
 
 export function HomeClient() {
-  const { lens, lensConfig, withLensHref } = usePortfolio();
+  const { lens, displayLens, displayLensConfig, withLensHref } = usePortfolio();
 
   // Reorder selected 3 projects dynamically according to active ?lens=
   const selectedWork = [...PROJECTS]
@@ -54,21 +54,32 @@ export function HomeClient() {
 
             <span className="mt-1 block">
               <span className="text-[#9A9AA4]">I&apos;m a</span>{" "}
-              <span className="text-[#111115]">{lensConfig.roleTitle}</span>{" "}
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={`role-${displayLens}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22 }}
+                  className="inline-block text-[#111115]"
+                >
+                  {displayLensConfig.roleTitle}
+                </motion.span>
+              </AnimatePresence>{" "}
               <span className="text-[#9A9AA4]">building</span>
             </span>
 
             <span className="mt-0.5 block min-h-[1.12em]">
               <AnimatePresence mode="wait">
                 <motion.span
-                  key={lens}
+                  key={`phrase-${displayLens}`}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24 }}
+                  transition={{ duration: 0.26 }}
                   className="inline-block lens-gradient-text"
                 >
-                  {lensConfig.heroPhrase}
+                  {displayLensConfig.heroPhrase}
                 </motion.span>
               </AnimatePresence>
             </span>

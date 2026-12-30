@@ -23,8 +23,10 @@ export interface ClientAssetFlags {
 
 interface PortfolioContextValue {
   lens: LensId;
+  displayLens: LensId;
   setLens: (lens: LensId) => void;
   lensConfig: (typeof LENSES)[LensId];
+  displayLensConfig: (typeof LENSES)[LensId];
   commandOpen: boolean;
   setCommandOpen: (open: boolean) => void;
   resumeOpen: boolean;
@@ -35,6 +37,9 @@ interface PortfolioContextValue {
   assets: ClientAssetFlags;
   withLensHref: (href: string) => string;
 }
+
+const AUTO_CYCLE_LENSES: LensId[] = ["fullstack", "java", "data", "enterprise"];
+const AUTO_CYCLE_MS = 2700;
 
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
@@ -60,9 +65,22 @@ export function PortfolioProvider({
 }) {
   const pathname = usePathname();
   const [lens, setLensState] = useState<LensId>("all");
+  const [cycleIndex, setCycleIndex] = useState(0);
   const [commandOpen, setCommandOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const displayLens: LensId =
+    lens === "all" ? AUTO_CYCLE_LENSES[cycleIndex] : lens;
+
+  // Automatically rotate main heading view every 2.7s when on the default "all" view
+  useEffect(() => {
+    if (lens !== "all") return;
+    const id = window.setInterval(() => {
+      setCycleIndex((prev) => (prev + 1) % AUTO_CYCLE_LENSES.length);
+    }, AUTO_CYCLE_MS);
+    return () => window.clearInterval(id);
+  }, [lens]);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -74,14 +92,14 @@ export function PortfolioProvider({
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  // Apply lens to <html> dataset for CSS custom property transitions
+  // Apply active visual lens to <html> dataset for CSS custom property transitions
   useEffect(() => {
-    if (lens === "all") {
+    if (displayLens === "all") {
       document.documentElement.removeAttribute("data-lens");
     } else {
-      document.documentElement.setAttribute("data-lens", lens);
+      document.documentElement.setAttribute("data-lens", displayLens);
     }
-  }, [lens]);
+  }, [displayLens]);
 
   // Keyboard shortcut for Command Palette (separate from search query state)
   useEffect(() => {
@@ -153,8 +171,10 @@ export function PortfolioProvider({
   const value = useMemo<PortfolioContextValue>(
     () => ({
       lens,
+      displayLens,
       setLens,
       lensConfig: LENSES[lens],
+      displayLensConfig: LENSES[displayLens],
       commandOpen,
       setCommandOpen,
       resumeOpen,
@@ -167,6 +187,7 @@ export function PortfolioProvider({
     }),
     [
       lens,
+      displayLens,
       setLens,
       commandOpen,
       resumeOpen,

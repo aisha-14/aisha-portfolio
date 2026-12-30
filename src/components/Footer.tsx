@@ -13,11 +13,8 @@ export function Footer() {
       <div className="mx-auto max-w-[1220px] px-4 sm:px-6 py-10">
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#111115] font-mono text-[11px] font-semibold text-white">
-                {PROFILE.monogram}
-              </span>
-              <span className="text-[15px] font-bold tracking-[-0.03em] text-[#111115]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-[14px] font-bold uppercase tracking-[0.09em] text-[#111115]">
                 {PROFILE.name}
               </span>
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-emerald-700 border border-emerald-200/70">

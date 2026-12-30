@@ -27,13 +27,10 @@ export function Navbar() {
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href={withLensHref("/")}
-              className="group flex items-center gap-2 rounded-full pl-1 pr-2 py-1 text-[#111115] transition-colors shrink-0"
+              className="group flex items-center rounded-full px-2 py-1 text-[#111115] transition-colors shrink-0"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#111115] font-mono text-[11px] font-semibold text-white transition-transform group-hover:scale-105">
-                {PROFILE.monogram}
-              </span>
-              <span className="text-[15px] font-bold tracking-[-0.03em]">
-                {PROFILE.brandMark}
+              <span className="text-[13px] sm:text-[14px] font-bold uppercase tracking-[0.09em] whitespace-nowrap">
+                {PROFILE.name}
               </span>
             </Link>
 

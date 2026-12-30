@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { SPARKLINE_METRICS } from "@/data/portfolio";
 import { PrismaticCard } from "./PrismaticCard";
 
-function makeSparkPath(values: number[], width = 76, height = 26) {
+function makeSparkData(values: number[], width = 76, height = 26) {
   const max = Math.max(...values);
   const min = Math.min(...values);
   const span = Math.max(max - min, 0.5);
@@ -14,19 +16,44 @@ function makeSparkPath(values: number[], width = 76, height = 26) {
     y: height - 3 - ((v - min) / span) * (height - 6),
   }));
 
-  return pts
+  const path = pts
     .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
     .join(" ");
+
+  return { path, last: pts[pts.length - 1] };
 }
 
 export function SparklineStrip() {
+  const prefersReduced = useReducedMotion();
+  const [phase, setPhase] = useState(0);
+
+  useEffect(() => {
+    if (prefersReduced) return;
+    const id = window.setInterval(() => {
+      setPhase((p) => (p + 1) % 360);
+    }, 1100);
+    return () => window.clearInterval(id);
+  }, [prefersReduced]);
+
   return (
     <section
       aria-label="Verified profile snapshot"
       className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
     >
-      {SPARKLINE_METRICS.map((m) => {
-        const d = makeSparkPath(m.points);
+      {SPARKLINE_METRICS.map((m, cardIdx) => {
+        const dynamicPts = prefersReduced
+          ? m.points
+          : m.points.map((v, idx) => {
+              const range = Math.max(...m.points) - Math.min(...m.points) || 1;
+              const wobble =
+                idx === m.points.length - 1
+                  ? 0
+                  : Math.sin(phase * 0.7 + cardIdx * 1.3 + idx * 0.9) * range * 0.08;
+              return v + wobble;
+            });
+
+        const { path, last } = makeSparkData(dynamicPts);
+
         return (
           <PrismaticCard
             key={m.id}
@@ -53,14 +80,34 @@ export function SparklineStrip() {
                 className="h-[22px] w-[62px] shrink-0 overflow-visible"
                 aria-hidden="true"
               >
-                <path
-                  d={d}
+                <motion.path
+                  initial={{ pathLength: 0, opacity: 0.4 }}
+                  animate={{ pathLength: 1, opacity: 0.88, d: path }}
+                  transition={{
+                    pathLength: { duration: 0.8, delay: cardIdx * 0.08 },
+                    d: { duration: 0.9, ease: "easeInOut" },
+                  }}
                   fill="none"
                   stroke={m.color}
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity="0.82"
+                />
+                <motion.circle
+                  cx={last.x}
+                  cy={last.y}
+                  r="3"
+                  fill={m.color}
+                  animate={
+                    prefersReduced
+                      ? undefined
+                      : { scale: [1, 1.45, 1], opacity: [0.95, 0.55, 0.95] }
+                  }
+                  transition={{
+                    duration: 2.2,
+                    repeat: Infinity,
+                    delay: cardIdx * 0.25,
+                  }}
                 />
               </svg>
             </div>
