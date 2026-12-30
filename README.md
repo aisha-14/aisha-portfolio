@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aisha Hassan — Developer Portfolio
 
-## Getting Started
+A multi-page, light-mode prismatic developer portfolio built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, **Lucide React**, and **Mermaid v13**.
 
-First, run the development server:
+- **GitHub:** https://github.com/aisha-14
+- **LinkedIn:** https://www.linkedin.com/in/aisha-hassan-184044283
+- **Email:** `iaishahassan14@gmail.com`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> Update the live deployment URL in this README once your Vercel deployment is live.
+
+## Routes
+
+| Route | Description |
+| :--- | :--- |
+| `/` | Editorial hero, 3D-tilting spatial telemetry deck, verified sparkline strip, 6-card Bento grid, and lens-ordered Selected Work |
+| `/work` | Full project archive filterable by role lens (`?lens=`) |
+| `/work/[slug]` | Pre-rendered case studies with problem, architecture diagram (Mermaid v13), highlights, and QA outcomes |
+| `/experience` | Internships (`SEED Infotech`, `InternBee`, `Internshipwala Careers`), education, certifications, and skills matrix |
+| `/about` | Engineering background, portrait, and focus areas |
+| `/contact` | Copy-to-clipboard email/phone cards, social links, contact form, and resume PDF viewer/download |
+
+## Dynamic Role-Adaptive Lenses (`?lens=`)
+
+Append a `?lens=` parameter to tailor the accent palette, hero headline, highlighted skills, and project ordering when sharing your portfolio with specific hiring teams:
+
+- `?lens=all` — Default cross-domain view (Violet · Cobalt · Rose)
+- `?lens=fullstack` — Full-Stack Web focus (Cobalt · Cyan)
+- `?lens=java` — Java / Backend & Core CS focus (Indigo · Amber)
+- `?lens=data` — Data Science, SQL & ML Data QA focus (Emerald · Teal)
+- `?lens=enterprise` — SAP ABAP, DDIC & Enterprise Systems focus (Orchid · Rose)
+
+Use the **Copy link** button beside the lens switcher to grab the exact shareable URL for the active view.
+
+## Editing Content
+
+All copy, links, metrics, internships, certifications, skills, and project case studies are centralized in one file:
+
+```text
+src/data/portfolio.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Replacing Drop-In Assets
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Portrait:** Replace `public/images/portrait.jpg` (automatically cropped inside a circular frame with a matte-black `AH` monogram fallback if missing).
+- **Resumes:** Replace `public/resume/Aisha_Hassan_Resume.pdf` (Data & Systems edition) and `public/resume/Aisha_Hassan_FullStack_Resume.pdf` (Full-Stack edition). Existence is checked server-side to avoid 404 console errors.
+- **Contact form endpoint (optional):** Set `NEXT_PUBLIC_FORMSPREE_ENDPOINT` in your environment variables to submit messages directly via Formspree. Without it, the form cleanly opens the visitor's default email client (`mailto:`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local Development
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Verify types and build for production:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx tsc --noEmit
+npm run build
+npm run start
+```
