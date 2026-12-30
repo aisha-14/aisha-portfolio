@@ -3,10 +3,11 @@
 A multi-page, light-mode prismatic developer portfolio built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, **Lucide React**, and **Mermaid v13**.
 
 - **GitHub:** https://github.com/aisha-14
+- **Repository:** https://github.com/aisha-14/aisha-portfolio
 - **LinkedIn:** https://www.linkedin.com/in/aisha-hassan-184044283
 - **Email:** `iaishahassan14@gmail.com`
 
-> Update the live deployment URL in this README once your Vercel deployment is live.
+> Deploy on Vercel by importing `aisha-14/aisha-portfolio` from your Vercel dashboard (zero extra environment variables required). Update the live URL above once deployed.
 
 ## Routes
 
